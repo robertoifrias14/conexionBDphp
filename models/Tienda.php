@@ -5,12 +5,6 @@ declare(strict_types=1);
 class Tienda
 {
     private PDO $db;
-    private ?string $idTienda = null;
-    private string $nombreTienda = '';
-    private ?string $direccion = null;
-    private ?string $ciudad = null;
-    private ?string $estado = null;
-    private ?string $codigoPostal = null;
 
     public function __construct(PDO $db)
     {
@@ -33,56 +27,71 @@ class Tienda
 
     public function create(array $datos): bool
     {
-        $this->idTienda = trim($datos['id_tienda'] ?? '');
-        $this->nombreTienda = trim($datos['nombre_tienda'] ?? '');
-        $this->direccion = trim($datos['direccion'] ?? '') ?: null;
-        $this->ciudad = trim($datos['ciudad'] ?? '') ?: null;
-        $this->estado = trim($datos['estado'] ?? '') ?: null;
-        $this->codigoPostal = trim($datos['codigo_postal'] ?? '') ?: null;
+        $idTienda = trim($datos['id_tienda'] ?? '');
+        $nombreTienda = trim($datos['nombre_tienda'] ?? '');
+        $direccTienda = trim($datos['direcc_tienda'] ?? '');
+        $ciudad = trim($datos['ciudad'] ?? '');
+        $estado = trim($datos['estado'] ?? '');
+        $pais = trim($datos['pais'] ?? 'USA');
+        $codPostal = trim($datos['cod_postal'] ?? '');
+        $terminos = trim($datos['terminos'] ?? 'Net 30');
 
-        if ($this->idTienda === '' || $this->nombreTienda === '') {
-            throw new InvalidArgumentException('ID y nombre de tienda son obligatorios.');
+        if ($idTienda === '' || $nombreTienda === '') {
+            throw new InvalidArgumentException('El ID y el nombre de la tienda son obligatorios.');
         }
 
-        $sql = 'INSERT INTO tiendas (id_tienda, nombre_tienda, direccion, ciudad, estado, codigo_postal)
-                VALUES (:id_tienda, :nombre_tienda, :direccion, :ciudad, :estado, :codigo_postal)';
+        $sql = 'INSERT INTO tiendas (
+                    id_tienda, nombre_tienda, direcc_tienda, ciudad, estado, pais, cod_postal, terminos
+                ) VALUES (
+                    :id_tienda, :nombre_tienda, :direcc_tienda, :ciudad, :estado, :pais, :cod_postal, :terminos
+                )';
         $stmt = $this->db->prepare($sql);
+
         return $stmt->execute([
-            ':id_tienda' => $this->idTienda,
-            ':nombre_tienda' => $this->nombreTienda,
-            ':direccion' => $this->direccion,
-            ':ciudad' => $this->ciudad,
-            ':estado' => $this->estado,
-            ':codigo_postal' => $this->codigoPostal,
+            ':id_tienda' => $idTienda,
+            ':nombre_tienda' => $nombreTienda,
+            ':direcc_tienda' => $direccTienda,
+            ':ciudad' => $ciudad,
+            ':estado' => $estado,
+            ':pais' => $pais,
+            ':cod_postal' => $codPostal,
+            ':terminos' => $terminos,
         ]);
     }
 
     public function update(string $id, array $datos): bool
     {
-        $this->nombreTienda = trim($datos['nombre_tienda'] ?? '');
-        $this->direccion = trim($datos['direccion'] ?? '') ?: null;
-        $this->ciudad = trim($datos['ciudad'] ?? '') ?: null;
-        $this->estado = trim($datos['estado'] ?? '') ?: null;
-        $this->codigoPostal = trim($datos['codigo_postal'] ?? '') ?: null;
+        $nombreTienda = trim($datos['nombre_tienda'] ?? '');
+        $direccTienda = trim($datos['direcc_tienda'] ?? '');
+        $ciudad = trim($datos['ciudad'] ?? '');
+        $estado = trim($datos['estado'] ?? '');
+        $pais = trim($datos['pais'] ?? 'USA');
+        $codPostal = trim($datos['cod_postal'] ?? '');
+        $terminos = trim($datos['terminos'] ?? 'Net 30');
 
-        if (trim($id) === '' || $this->nombreTienda === '') {
+        if (trim($id) === '' || $nombreTienda === '') {
             throw new InvalidArgumentException('El nombre de la tienda no puede estar vacío.');
         }
 
         $sql = 'UPDATE tiendas
                 SET nombre_tienda = :nombre_tienda,
-                    direccion = :direccion,
+                    direcc_tienda = :direcc_tienda,
                     ciudad = :ciudad,
                     estado = :estado,
-                    codigo_postal = :codigo_postal
+                    pais = :pais,
+                    cod_postal = :cod_postal,
+                    terminos = :terminos
                 WHERE id_tienda = :id_tienda';
         $stmt = $this->db->prepare($sql);
+
         return $stmt->execute([
-            ':nombre_tienda' => $this->nombreTienda,
-            ':direccion' => $this->direccion,
-            ':ciudad' => $this->ciudad,
-            ':estado' => $this->estado,
-            ':codigo_postal' => $this->codigoPostal,
+            ':nombre_tienda' => $nombreTienda,
+            ':direcc_tienda' => $direccTienda,
+            ':ciudad' => $ciudad,
+            ':estado' => $estado,
+            ':pais' => $pais,
+            ':cod_postal' => $codPostal,
+            ':terminos' => $terminos,
             ':id_tienda' => $id,
         ]);
     }

@@ -23,6 +23,7 @@ $titulos = $tituloModel->getAll();
           <th>Tipo</th>
           <th>Editorial</th>
           <th>Precio</th>
+          <th>Contrato</th>
           <th>Notas</th>
           <th>Acciones</th>
         </tr>
@@ -34,7 +35,8 @@ $titulos = $tituloModel->getAll();
             <td><?= htmlspecialchars($lib['titulo']) ?></td>
             <td><?= htmlspecialchars($lib['tipo'] ?? '') ?></td>
             <td><?= htmlspecialchars($lib['nombre_pub'] ?? $lib['id_pub'] ?? '—') ?></td>
-            <td>$<?= number_format((float) $lib['precio'], 2) ?></td>
+            <td><?= $lib['precio'] !== null ? '$' . number_format((float) $lib['precio'], 2) : '—' ?></td>
+            <td><?= (($lib['contrato'] ?? '0') === '1') ? 'Sí' : 'No' ?></td>
             <td><?= htmlspecialchars($lib['notas'] ?? '') ?></td>
             <td>
               <a href="editar.php?id=<?= urlencode($lib['id_titulo']) ?>" class="btn btn-sm btn-warning">Editar</a>

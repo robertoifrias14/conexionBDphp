@@ -5,12 +5,6 @@ declare(strict_types=1);
 class Titulo
 {
     private PDO $db;
-    private ?string $idTitulo = null;
-    private string $titulo = '';
-    private ?string $tipo = null;
-    private ?string $idPub = null;
-    private float $precio = 0.0;
-    private ?string $notas = null;
 
     public function __construct(PDO $db)
     {
@@ -43,45 +37,69 @@ class Titulo
 
     public function create(array $datos): bool
     {
-        $this->idTitulo = trim($datos['id_titulo'] ?? '');
-        $this->titulo = trim($datos['titulo'] ?? '');
-        $this->tipo = trim($datos['tipo'] ?? '') ?: null;
-        $this->idPub = trim($datos['id_pub'] ?? '') ?: null;
-        $this->precio = (float) ($datos['precio'] ?? 0);
-        $this->notas = trim($datos['notas'] ?? '') ?: null;
+        $idTitulo = trim($datos['id_titulo'] ?? '');
+        $titulo = trim($datos['titulo'] ?? '');
+        $tipo = trim($datos['tipo'] ?? '');
+        $idPub = trim($datos['id_pub'] ?? '');
+        $precioRaw = trim((string) ($datos['precio'] ?? ''));
+        $precio = $precioRaw === '' ? null : (float) $precioRaw;
+        $notas = trim($datos['notas'] ?? '');
+        $fechaPub = trim($datos['fecha_pub'] ?? '');
+        $contrato = trim($datos['contrato'] ?? '1');
 
-        if ($this->idTitulo === '' || $this->titulo === '') {
-            throw new InvalidArgumentException('El ID y el título del libro son obligatorios.');
+        if ($idTitulo === '' || $titulo === '' || $idPub === '') {
+            throw new InvalidArgumentException('El ID, el título y la editorial son obligatorios.');
         }
-        if ($this->precio < 0) {
+        if ($precio !== null && $precio < 0) {
             throw new InvalidArgumentException('El precio no puede ser negativo.');
         }
 
-        $sql = 'INSERT INTO titulos (id_titulo, titulo, tipo, id_pub, precio, notas)
-                VALUES (:id_titulo, :titulo, :tipo, :id_pub, :precio, :notas)';
+        if ($fechaPub === '') {
+            $fechaPub = date('Y-m-d H:i:s');
+        } elseif (strlen($fechaPub) === 10) {
+            $fechaPub .= ' 00:00:00';
+        } else {
+            $fechaPub = str_replace('T', ' ', $fechaPub);
+            if (strlen($fechaPub) === 16) {
+                $fechaPub .= ':00';
+            }
+        }
+
+        $sql = 'INSERT INTO titulos (
+                    id_titulo, titulo, tipo, id_pub, precio, avance, total_ventas, notas, fecha_pub, contrato
+                ) VALUES (
+                    :id_titulo, :titulo, :tipo, :id_pub, :precio, :avance, :total_ventas, :notas, :fecha_pub, :contrato
+                )';
         $stmt = $this->db->prepare($sql);
+
         return $stmt->execute([
-            ':id_titulo' => $this->idTitulo,
-            ':titulo' => $this->titulo,
-            ':tipo' => $this->tipo,
-            ':id_pub' => $this->idPub,
-            ':precio' => $this->precio,
-            ':notas' => $this->notas,
+            ':id_titulo' => $idTitulo,
+            ':titulo' => $titulo,
+            ':tipo' => $tipo,
+            ':id_pub' => $idPub,
+            ':precio' => $precio,
+            ':avance' => isset($datos['avance']) && $datos['avance'] !== '' ? (float) $datos['avance'] : 0,
+            ':total_ventas' => isset($datos['total_ventas']) && $datos['total_ventas'] !== '' ? (int) $datos['total_ventas'] : 0,
+            ':notas' => $notas,
+            ':fecha_pub' => $fechaPub,
+            ':contrato' => $contrato !== '' ? $contrato : '1',
         ]);
     }
 
     public function update(string $id, array $datos): bool
     {
-        $this->titulo = trim($datos['titulo'] ?? '');
-        $this->tipo = trim($datos['tipo'] ?? '') ?: null;
-        $this->idPub = trim($datos['id_pub'] ?? '') ?: null;
-        $this->precio = (float) ($datos['precio'] ?? 0);
-        $this->notas = trim($datos['notas'] ?? '') ?: null;
+        $titulo = trim($datos['titulo'] ?? '');
+        $tipo = trim($datos['tipo'] ?? '');
+        $idPub = trim($datos['id_pub'] ?? '');
+        $precioRaw = trim((string) ($datos['precio'] ?? ''));
+        $precio = $precioRaw === '' ? null : (float) $precioRaw;
+        $notas = trim($datos['notas'] ?? '');
+        $contrato = trim($datos['contrato'] ?? '1');
 
-        if (trim($id) === '' || $this->titulo === '') {
-            throw new InvalidArgumentException('El título del libro no puede estar vacío.');
+        if (trim($id) === '' || $titulo === '' || $idPub === '') {
+            throw new InvalidArgumentException('El título y la editorial son obligatorios.');
         }
-        if ($this->precio < 0) {
+        if ($precio !== null && $precio < 0) {
             throw new InvalidArgumentException('El precio no puede ser negativo.');
         }
 
@@ -90,15 +108,18 @@ class Titulo
                     tipo = :tipo,
                     id_pub = :id_pub,
                     precio = :precio,
-                    notas = :notas
+                    notas = :notas,
+                    contrato = :contrato
                 WHERE id_titulo = :id_titulo';
         $stmt = $this->db->prepare($sql);
+
         return $stmt->execute([
-            ':titulo' => $this->titulo,
-            ':tipo' => $this->tipo,
-            ':id_pub' => $this->idPub,
-            ':precio' => $this->precio,
-            ':notas' => $this->notas,
+            ':titulo' => $titulo,
+            ':tipo' => $tipo,
+            ':id_pub' => $idPub,
+            ':precio' => $precio,
+            ':notas' => $notas,
+            ':contrato' => $contrato !== '' ? $contrato : '1',
             ':id_titulo' => $id,
         ]);
     }

@@ -17,16 +17,25 @@ if (!$tituloData) {
     exit;
 }
 
+$error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $tituloModel->delete($id);
-    header('Location: index.php');
-    exit;
+    try {
+        $tituloModel->delete($id);
+        header('Location: index.php');
+        exit;
+    } catch (Throwable $e) {
+        $error = $e->getMessage();
+    }
 }
 
 require_once __DIR__ . '/../../includes/header.php';
 ?>
 
 <h2 class="mb-3">Eliminar Título</h2>
+<?php if ($error !== ''): ?>
+  <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
+<?php endif; ?>
+
 <div class="card border-0 shadow-sm p-4" style="max-width: 500px;">
   <p>¿Seguro que deseas eliminar el título <strong><?= htmlspecialchars($tituloData['titulo']) ?></strong> (<?= htmlspecialchars($tituloData['id_titulo']) ?>)?</p>
   <form method="POST" class="d-flex gap-2">

@@ -23,7 +23,9 @@ $tiendas = $tiendaModel->getAll();
           <th>Dirección</th>
           <th>Ciudad</th>
           <th>Estado</th>
+          <th>País</th>
           <th>C.P.</th>
+          <th>Términos</th>
           <th>Acciones</th>
         </tr>
       </thead>
@@ -32,10 +34,12 @@ $tiendas = $tiendaModel->getAll();
           <tr>
             <td><?= htmlspecialchars($t['id_tienda']) ?></td>
             <td><?= htmlspecialchars($t['nombre_tienda']) ?></td>
-            <td><?= htmlspecialchars($t['direccion'] ?? '') ?></td>
+            <td><?= htmlspecialchars($t['direcc_tienda'] ?? '') ?></td>
             <td><?= htmlspecialchars($t['ciudad'] ?? '') ?></td>
             <td><?= htmlspecialchars($t['estado'] ?? '') ?></td>
-            <td><?= htmlspecialchars($t['codigo_postal'] ?? '') ?></td>
+            <td><?= htmlspecialchars($t['pais'] ?? '') ?></td>
+            <td><?= htmlspecialchars($t['cod_postal'] ?? '') ?></td>
+            <td><?= htmlspecialchars($t['terminos'] ?? '') ?></td>
             <td>
               <a href="editar.php?id=<?= urlencode($t['id_tienda']) ?>" class="btn btn-sm btn-warning">Editar</a>
               <a href="eliminar.php?id=<?= urlencode($t['id_tienda']) ?>" class="btn btn-sm btn-danger">Eliminar</a>
